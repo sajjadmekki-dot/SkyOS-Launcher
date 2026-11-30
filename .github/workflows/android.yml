@@ -15,17 +15,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Extract project
-        run: unzip SkyOSLauncher-AndroidStudio.zip -d extracted
-
-      - name: Fix singleLine error
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("extracted/SkyOSLauncher/app/src/main/java/com/example/skyos/MainActivity.kt")
-          s = p.read_text()
-          s = s.replace("singleLine = true", "setSingleLine(true)")
-          p.write_text(s)
-          PY
+        run: unzip SkyOSLauncher-V2-AndroidStudio.zip -d extracted
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -34,45 +24,25 @@ jobs:
           java-version: '17'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v4
-        with:
-          packages: ''
+        uses: android-actions/setup-android@v3
 
-      - name: Install SDK packages
+      - name: Accept licenses and install SDK
         run: |
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          yes | sdkmanager --licenses || true
+          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Fix Java Kotlin compatibility
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("extracted/SkyOSLauncher/app/build.gradle.kts")
-          s = p.read_text()
-          parts = s.rsplit("}", 1)
-          parts[0] += """
-              compileOptions {
-                  sourceCompatibility = JavaVersion.VERSION_17
-                  targetCompatibility = JavaVersion.VERSION_17
-              }
-              kotlinOptions {
-                  jvmTarget = "17"
-              }
-          """
-          p.write_text(parts[0] + "}")
-          PY
-
       - name: Build APK
         run: |
-          cd extracted/SkyOSLauncher
+          cd extracted/SkyOSLauncher-V2
           gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: SkyOS-APK
-          path: extracted/SkyOSLauncher/app/build/outputs/apk/debug/*.apk
+          name: SkyOS-APK-V2
+          path: extracted/SkyOSLauncher-V2/app/build/outputs/apk/debug/*.apk
