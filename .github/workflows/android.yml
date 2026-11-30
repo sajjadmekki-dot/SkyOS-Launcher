@@ -1,5 +1,5 @@
 
-name: Build SkyOS Launcher
+name: Build SkyOS Launcher V2
 
 on:
   workflow_dispatch:
@@ -24,9 +24,11 @@ jobs:
           java-version: '17'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: ''
 
-      - name: Accept licenses and install SDK
+      - name: Install SDK
         run: |
           yes | sdkmanager --licenses || true
           sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
