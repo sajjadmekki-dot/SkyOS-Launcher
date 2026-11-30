@@ -37,6 +37,25 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Fix Java Kotlin compatibility
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("extracted/SkyOSLauncher/app/build.gradle.kts")
+          s = p.read_text()
+          parts = s.rsplit("}", 1)
+          parts[0] += """
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          """
+          p.write_text(parts[0] + "}")
+          PY
+
       - name: Build APK
         run: |
           cd extracted/SkyOSLauncher
